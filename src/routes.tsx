@@ -3,6 +3,7 @@ import { HomePage } from "./pages/home-page";
 import { AwardsPage } from "./pages/awards-page";
 import { AwardCategoryPage } from "./pages/award-category-page";
 import { NominatePage } from "./pages/nominate-page";
+import { AdminPage } from "./pages/admin-page";
 
 const router = createBrowserRouter([
   {
@@ -20,6 +21,10 @@ const router = createBrowserRouter([
   {
     path: "/nominate",
     element: <NominatePage />,
+  },
+  {
+    path: "/admin",
+    element: <AdminPage />,
   },
 ]);
 

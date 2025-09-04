@@ -1,17 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Card,
-  CardHeader,
-  CardBody,
-  Input,
-  Textarea,
-  Button,
-  Select,
-  SelectItem,
-} from "@heroui/react";
+import { Card, CardHeader, CardBody, Button } from "@heroui/react";
 import { awardCategories } from "../lib/data";
 import { useNominations } from "../lib/hooks/use-nominations";
+import { FormInput } from "./form-input";
+import { FormSelect } from "./form-select";
 
 export function NominationForm() {
   const navigate = useNavigate();
@@ -36,6 +29,12 @@ export function NominationForm() {
   const selectedCategoryData = awardCategories.find(
     (cat) => cat.id === selectedCategory
   );
+
+  const handleInputChange =
+    (field: keyof typeof formData) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+    };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,7 +69,7 @@ export function NominationForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center  px-4">
+    <div className="min-h-screen flex items-center justify-center px-4 py-8">
       <Card className="w-full max-w-2xl border border-gray-200 shadow-lg rounded-2xl">
         <CardHeader className="flex flex-col items-start border-b border-gray-100 bg-white p-6 rounded-t-2xl">
           <h1 className="text-2xl font-bold">Submit a Nomination</h1>
@@ -82,186 +81,129 @@ export function NominationForm() {
 
         <CardBody className="p-6 bg-white">
           <form onSubmit={handleSubmit} className="space-y-8">
-            {/* Award Category Selection */}
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700   mb-2">
-                  Award Category
-                </label>
-                <Select
-                  selectedKeys={[selectedCategory]}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="w-full "
-                  placeholder="Select a category"
-                >
-                  {awardCategories.map((category) => (
-                    <SelectItem
-                      key={category.id}
-                      className="bg-gray-200 border-1"
-                    >
-                      {category.title}
-                    </SelectItem>
-                  ))}
-                </Select>
-              </div>
+              <FormSelect
+                label="Award Category"
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                options={awardCategories.map((cat) => ({
+                  value: cat.id,
+                  label: cat.title,
+                }))}
+                required
+                placeholder="Select a category"
+              />
 
               {selectedCategoryData && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Award Subcategory
-                  </label>
-                  <Select
-                    selectedKeys={[selectedSubtype]}
-                    onChange={(e) => setSelectedSubtype(e.target.value)}
-                    className="w-full"
-                    placeholder="Select a subcategory"
-                  >
-                    {selectedCategoryData.subtypes.map((subtype) => (
-                      <SelectItem
-                        key={subtype.title}
-                        className="bg-gray-200 border-1"
-                      >
-                        {subtype.title}
-                      </SelectItem>
-                    ))}
-                  </Select>
-                </div>
+                <FormSelect
+                  label="Award Subcategory"
+                  value={selectedSubtype}
+                  onChange={(e) => setSelectedSubtype(e.target.value)}
+                  options={selectedCategoryData.subtypes.map((subtype) => ({
+                    value: subtype.title,
+                    label: subtype.title,
+                  }))}
+                  required
+                  placeholder="Select a subcategory"
+                />
               )}
             </div>
 
             <hr className="border-gray-200" />
 
-            {/* Nominee Information */}
+            {/* Nominee Info*/}
             <div className="space-y-4">
               <h3 className="text-lg font-semibold text-gray-900">
                 Nominee Information
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Input
+                <FormInput
                   label="Full Name"
                   value={formData.nomineeName}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, nomineeName: e.target.value }))
-                  }
+                  onChange={handleInputChange("nomineeName")}
                   required
-                  className="border-1 rounded-xl"
                 />
-                <Input
+                <FormInput
                   label="Organization"
                   value={formData.nomineeOrganization}
-                  onChange={(e) =>
-                    setFormData((p) => ({
-                      ...p,
-                      nomineeOrganization: e.target.value,
-                    }))
-                  }
+                  onChange={handleInputChange("nomineeOrganization")}
                   required
-                  className="border-1 rounded-xl"
                 />
-                <Input
+                <FormInput
                   label="Email"
                   type="email"
                   value={formData.nomineeEmail}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, nomineeEmail: e.target.value }))
-                  }
+                  onChange={handleInputChange("nomineeEmail")}
                   required
-                  className="border-1 rounded-xl"
                 />
-                <Input
+                <FormInput
                   label="Phone"
                   value={formData.nomineePhone}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, nomineePhone: e.target.value }))
-                  }
+                  onChange={handleInputChange("nomineePhone")}
                   required
-                  className="border-1 rounded-xl"
                 />
               </div>
             </div>
 
             <hr className="border-gray-200" />
 
-            {/* Nominator Information */}
+            {/* Nominator Info */}
             <div className="space-y-4">
               <h3 className="text-lg font-semibold text-gray-900">
                 Your Information
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Input
+                <FormInput
                   label="Your Full Name"
                   value={formData.nominatorName}
-                  onChange={(e) =>
-                    setFormData((p) => ({
-                      ...p,
-                      nominatorName: e.target.value,
-                    }))
-                  }
+                  onChange={handleInputChange("nominatorName")}
                   required
-                  className="border-1 rounded-xl"
                 />
-                <Input
+                <FormInput
                   label="Your Organization"
                   value={formData.nominatorOrganization}
-                  onChange={(e) =>
-                    setFormData((p) => ({
-                      ...p,
-                      nominatorOrganization: e.target.value,
-                    }))
-                  }
+                  onChange={handleInputChange("nominatorOrganization")}
                   required
-                  className="border-1 rounded-xl"
                 />
-                <Input
+                <FormInput
                   label="Your Email"
                   type="email"
                   value={formData.nominatorEmail}
-                  onChange={(e) =>
-                    setFormData((p) => ({
-                      ...p,
-                      nominatorEmail: e.target.value,
-                    }))
-                  }
+                  onChange={handleInputChange("nominatorEmail")}
                   required
-                  className="border-1 rounded-xl"
                 />
-                <Input
+                <FormInput
                   label="Relationship to Nominee"
                   value={formData.relationship}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, relationship: e.target.value }))
-                  }
+                  onChange={handleInputChange("relationship")}
                   placeholder="e.g., Colleague, Client, Industry peer"
                   required
-                  className="border-1 rounded-xl"
                 />
               </div>
             </div>
 
             <hr className="border-gray-200" />
 
-            {/* Justification */}
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
                 Nomination Justification
               </h3>
-              <Textarea
+              <FormInput
+                label=""
                 value={formData.justification}
-                onChange={(e) =>
-                  setFormData((p) => ({ ...p, justification: e.target.value }))
-                }
+                onChange={handleInputChange("justification")}
                 placeholder="Please provide a detailed justification, including specific achievements, impact, and why the nominee deserves recognition..."
+                textarea
                 rows={6}
-                className="rounded-lg border-1 p-3"
                 required
               />
             </div>
 
             <Button
               type="submit"
-              className="p-4 rounded-lg font-semibold"
+              className="p-4 rounded-lg font-semibold w-full"
               color="primary"
               disabled={loading || !selectedCategory || !selectedSubtype}
             >
